@@ -1,0 +1,83 @@
+================================================================================
+GUIA RAPIDA DE EJECUCION - PROYECTO BIOACUSTICA DE AVES DE BOLIVIA
+Universidad Mayor de San Simon (UMSS) - FCyT - Machine Learning (Grupo N°17)
+Docente: Ing. Rodriguez Bilbao Erika Patricia
+Sistema completo: Modelo Supervisado (CNN 2D) + Modelo No Supervisado (PCA/K-Means)
+================================================================================
+
+AVISO IMPORTANTE ANTES DE EJECUTAR (SI VIENE EN DVD O USB):
+--------------------------------------------------------------------------------
+1. Copie primero toda la carpeta "Proyecto_Aves_Bolivia_Entrega" desde el DVD/USB
+   al disco duro de la computadora (ej. Escritorio o Documentos), ya que un DVD es
+   de solo lectura y Python/Node necesitan escribir archivos temporales e instalar
+   dependencias locales.
+2. El proyecto ya incluye ambos modelos entrenados y listos para usar:
+     - Supervisado    : artifacts/models/best_bird_cnn.pt
+     - No Supervisado : artifacts/models/unsupervised_clustering.joblib
+   Puede probar la aplicacion de inmediato o ejecutar entrenamiento en vivo desde
+   el boton "Entrenar en vivo" dentro de la interfaz web.
+
+
+INDICE RAPIDO DE CODIGO (ver tambien MAPA_DEL_PROYECTO.md)
+--------------------------------------------------------------------------------
+  - Limpieza y extraccion   : src/limpieza/limpiar_dataset.py
+                              src/limpieza/extraer_espectrogramas.py
+                              src/limpieza/extraer_rasgos_acusticos.py
+  - Definicion de modelos   : src/modelos/cnn_supervisado.py
+                              src/modelos/dataset_pytorch.py
+                              src/modelos/clustering_no_supervisado.py
+  - Entrenamiento y eval.   : src/entrenamiento/entrenar_supervisado.py
+                              src/entrenamiento/evaluar_supervisado.py
+                              src/entrenamiento/entrenar_no_supervisado.py
+  - Graficas del informe    : src/graficas/generar_todas.py (y graficas_*.py)
+  - Interfaz web (React)    : frontend/src/graficas/, frontend/src/detector/, frontend/src/layout/
+  - Backend (FastAPI)       : backend/main.py, backend/audio_inference.py, backend/pipeline_runner.py
+
+
+REQUISITOS PREVIOS
+--------------------------------------------------------------------------------
+- Python 3.10 o superior
+- Node.js 18+ y npm
+
+
+PASO 1: PREPARAR ENTORNOS (UNICA VEZ EN LA PC)
+--------------------------------------------------------------------------------
+Abrir PowerShell dentro de esta carpeta copiada en su disco duro y ejecutar:
+
+  py -m venv .venv
+  .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+  cd frontend
+  npm install
+  cd ..
+
+
+PASO 2: INICIAR LA APLICACION WEB COMPLETA (2 TERMINALES)
+--------------------------------------------------------------------------------
+[Terminal 1 - Backend FastAPI] en la carpeta raiz:
+  .\.venv\Scripts\python.exe -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
+
+[Terminal 2 - Frontend React] dentro de frontend/:
+  cd frontend
+  npm run dev
+
+Luego abrir en el navegador:
+  http://127.0.0.1:5173
+
+Dentro de la web encontrara:
+  - Identificar Ave  : Clasificacion supervisada Top-5 + perfil no supervisado en vivo
+  - Dataset          : Vistas individuales de las grabaciones limpias y especies
+  - Supervisado (CNN): Metricas CNN 2D y Matriz de Confusion interactiva
+  - No Supervisado   : Mapa 2D t-SNE/PCA, Codo/Silueta y perfiles K-Means
+  - Comparativa      : Cruce directo entre el modelo supervisado y el no supervisado
+  - Entrenar en vivo : Boton superior para ejecutar limpieza y entrenamiento en vivo
+
+
+PASO 3: EJECUTAR ETAPAS POR CONSOLA (OPCIONAL)
+--------------------------------------------------------------------------------
+  .\.venv\Scripts\python.exe -m src.limpieza.limpiar_dataset
+  .\.venv\Scripts\python.exe -u -m src.limpieza.extraer_espectrogramas
+  .\.venv\Scripts\python.exe -u -m src.limpieza.extraer_rasgos_acusticos
+  .\.venv\Scripts\python.exe -u -m src.entrenamiento.entrenar_supervisado
+  .\.venv\Scripts\python.exe -u -m src.entrenamiento.evaluar_supervisado
+  .\.venv\Scripts\python.exe -u -m src.entrenamiento.entrenar_no_supervisado
+================================================================================
